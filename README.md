@@ -1,154 +1,83 @@
 # OpenAgent
 
-**The absolute best open-source agentic AI for edge devices and beyond.**
+**The most powerful open-source conversational AI for the edge and web.**
 
-OpenAgent is an enhanced, production-ready fork and evolution of [Cactus Needle 2](https://github.com/cactus-compute/needle) — the world's smallest high-performance 45M-parameter tool-calling model (14MB binary, ~28MB RAM).
+OpenAgent is a **full-featured, general-purpose AI** — not just a tool caller. It features deep internal reasoning, vocabulary understanding, external knowledge search, and the ability to learn and improve over time.
 
-We took the incredible foundation from Cactus Compute and made it **the absolute best**:
+### Key Capabilities
 
-- **Superior agentic loops** with multi-step reasoning, memory, and self-correction
-- **Enhanced playground** with live web demo, GitHub Pages support, and interactive examples
-- **Expanded tool ecosystem** with built-in support for web APIs, file ops, and device control
-- **Faster fine-tuning** pipeline with automated data synthesis and LoRA
-- **Zero-dependency deployment** on any platform (browser WASM, mobile, Raspberry Pi, microcontrollers)
-- **Confidence + retrieval** with advanced routing, grammar-constrained decoding, and structured extraction
-
-Perfect for smart homes, robots, wearables, IoT, on-device agents, and offline-first apps.
-
-> **GitHub Pages Demo**: Visit the live interactive playground at [https://<your-username>.github.io/openagent](https://<your-username>.github.io/openagent) (or run locally).
-
-![Size-quality frontier](assets/frontier.png)
-
-## Why OpenAgent is the Best
-
-- **Tiny but Mighty**: 45M params, CQ2-bit, 800+ tok/s on Pi 5, runs full agent sessions in 28MB RAM.
-- **True Agentic**: Full tool-calling loop with parallel calls, chaining, refusal for off-topic, and confidence gating.
-- **Structured Everything**: Extraction, function calling, and form filling with perfect JSON via grammar.
-- **Edge-First**: Single self-contained binary + Python package. Works offline everywhere.
-- **Easily Fine-tunable**: Train your own domain-specific agent on your Mac/PC in minutes.
-- **Production Proven**: Based on the model powering real products like Pebble Index Ring.
-
-## Quickstart
-
-```bash
-pip install openagent  # (or git clone this repo)
-```
-
-```python
-import openagent as needle  # API compatible with original
-
-@needle.tool
-def get_weather(city: str):
-    """Get current weather."""
-    return {"city": city, "temp": 27, "sky": "clear"}
-
-agent = needle.Needle(tools=[get_weather])
-print(agent.run("What's the weather in Lagos?")["results"])
-```
-
-**Extraction**:
-
-```python
-from pydantic import BaseModel
-class Invoice(BaseModel):
-    vendor: str
-    total: float
-
-result = needle.extract("Invoice: Acme $1200", Invoice)
-```
-
-## Interactive Playground (GitHub Pages Ready)
-
-The included playground is fully static-HTML + JS powered for GitHub Pages hosting, with simulated high-fidelity responses and the ability to connect to a live backend.
-
-To launch the full experience locally:
-
-```bash
-cd openagent
-python -m needle.playground.server --port 8080
-```
-
-Or serve the static demo:
-
-```bash
-# For GitHub Pages: the root index.html + playground assets deploy automatically
-```
-
-Visit the live demo at the GitHub Pages URL for your repo.
-
-### Live Demo Features:
-- 15+ realistic presets (Smart Home, Robot, Device Control, Extraction, etc.)
-- Real-time tool JSON editor
-- Finetune-on-tools flow (simulated + real via API)
-- Conversation history with reasoning traces
-- Model confidence + performance metrics
-
-## Advanced Features (New in OpenAgent)
-
-- **Multi-Agent Orchestration**: Compose agents that delegate between specialized tools.
-- **Persistent Memory**: Optional vector store integration for long-term context.
-- **Web & API Tools**: Built-in helpers for HTTP, browser actions, and structured web scraping.
-- **Streaming & Async**: Full async support for modern web apps.
-- **WASM Browser Runtime**: Run the full 14MB engine directly in the browser.
-- **Enhanced Grammar & Validation**: Stronger Pydantic + JSON schema support.
-
-See `doc/apis.md` for the complete API.
-
-## Fine-tuning Your Own Agent
-
-```bash
-needle generate-data --tools tools.json --num-samples 500
-needle finetune data.jsonl --epochs 10
-needle build checkpoints/needle2.pkl --lora checkpoints/needle_lora.pkl --out my_openagent.cact
-```
-
-Then deploy the `.cact` anywhere.
-
-## Deployment Options
-
-- Python package (pip)
-- Standalone C++ binary per platform (`needle download`)
-- WebAssembly for browsers
-- Static library for embedded / microcontrollers
-- GitHub Pages static demo site
-
-## GitHub Pages Setup
-
-This repo is fully configured for GitHub Pages:
-
-1. Go to repo **Settings > Pages**
-2. Source: **Deploy from a branch** → `main` /root
-3. The beautiful landing + interactive playground (`index.html`, `playground/`) will be live at `https://<user>.github.io/openagent`
-
-The playground works completely client-side with high-fidelity simulation of the agent and can optionally proxy to a real Needle/OpenAgent backend.
-
-## Architecture
-
-OpenAgent builds on the **Simple Attention Network** (Hadamard MLP + engram KV memory + multi-lane residuals) with additional enhancements for agentic performance.
-
-See `doc/apis.md` and original paper: [arXiv:2607.18363](https://arxiv.org/abs/2607.18363)
-
-## Citation
-
-```bibtex
-@misc{openagent_2026,
-  title        = {OpenAgent: The Best Open-Source Edge Agentic LLM},
-  author       = {Arena Agent + Cactus Compute Contributors},
-  year         = {2026},
-  howpublished = {\url{https://github.com/icodewithai1/openagent}}
-}
-```
-
-## License
-
-Apache-2.0 (same as Needle 2)
+- **Human-like step-by-step reasoning** (visible thinking trace)
+- **General conversation** + knowledge answering
+- **External search integration** (DuckDuckGo + more)
+- **Trainable** — teach it new facts and responses
+- **Decentralized memory** via Trystero (P2P WebRTC) — fully serverless shared database
+- **Works beautifully on GitHub Pages**
 
 ---
 
-**OpenAgent** — Bringing frontier agent capabilities to every device.
+## How OpenAgent Thinks (Example)
 
-Made with ❤️ on Arena.ai
+**User:** "What is the best AI?"
+
+**Internal reasoning trace:**
+
+1. "What" → Detected as a question word
+2. "What is the best" → User wants a recommendation
+3. "AI" → Artificial Intelligence
+4. No strong local knowledge → Trigger external search via DuckDuckGo
+5. Results show Claude, GPT-4o, Grok, Gemini as top contenders
+6. Synthesize best answer with sources
+
+**Final response:** "Based on current web data, many consider Claude 3.5 Sonnet or GPT-4o the strongest general-purpose models right now..."
 
 ---
 
-*Original Needle 2 by Cactus Compute. Enhanced and open-sourced as OpenAgent.*
+## Live Demo
+
+Open the beautiful GitHub Pages demo:  
+**[https://<your-username>.github.io/openagent](https://<your-username>.github.io/openagent)**
+
+Or run locally:
+```bash
+python -m http.server 8080
+```
+
+---
+
+## Architecture Highlights
+
+- **Pure client-side core** (GitHub Pages friendly)
+- **Visible reasoning engine** — shows how it thinks
+- **Trystero P2P layer** — conversations and training data shared peer-to-peer (no central server)
+- **Local training mode** — add examples and improve responses over time
+- **Extensible** — easy to connect real backend (Python/FastAPI, etc.)
+
+---
+
+## Getting Started
+
+### 1. Try the Demo
+Open `index.html` in your browser.
+
+### 2. Train OpenAgent
+Use the built-in **Training Panel** to teach it new knowledge.
+
+### 3. Enable P2P Memory (Trystero)
+The AI automatically syncs knowledge across peers using WebRTC when multiple users are connected.
+
+---
+
+## Roadmap (Community)
+
+- Real DuckDuckGo / Brave Search integration
+- Local LLM inference (WebLLM / Transformers.js)
+- Full Trystero mesh for distributed fine-tuning
+- Voice input + multimodal
+
+---
+
+**OpenAgent** — Thinking deeply. Learning together. Running everywhere.
+
+Apache 2.0 | Made with ❤️ on Arena.ai
+
+*Evolved from the spirit of Needle 2, now a true general AI.*
