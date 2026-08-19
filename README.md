@@ -1,83 +1,61 @@
 # OpenAgent
 
-**The most powerful open-source conversational AI for the edge and web.**
+**The most powerful open-source conversational AI.**
 
-OpenAgent is a **full-featured, general-purpose AI** — not just a tool caller. It features deep internal reasoning, vocabulary understanding, external knowledge search, and the ability to learn and improve over time.
+OpenAgent is a full-featured general-purpose AI with deep reasoning, a large vocabulary, and the ability to learn and improve.
 
 ### Key Capabilities
 
-- **Human-like step-by-step reasoning** (visible thinking trace)
-- **General conversation** + knowledge answering
-- **External search integration** (DuckDuckGo + more)
-- **Trainable** — teach it new facts and responses
-- **Decentralized memory** via Trystero (P2P WebRTC) — fully serverless shared database
-- **Works beautifully on GitHub Pages**
+- **Visible step-by-step reasoning** — watch how the AI thinks
+- **Strong vocabulary & knowledge** — understands and responds naturally
+- **Trainable** — teach it new facts that it remembers
+- **Decentralized memory** via Trystero P2P (WebRTC) — shared knowledge across peers with no central server
+- **Beautiful ChatGPT-style interface**
+- **100% client-side** — works perfectly on GitHub Pages
 
 ---
 
-## How OpenAgent Thinks (Example)
+## How OpenAgent Thinks
 
 **User:** "What is the best AI?"
 
-**Internal reasoning trace:**
+**Reasoning process:**
 
-1. "What" → Detected as a question word
-2. "What is the best" → User wants a recommendation
-3. "AI" → Artificial Intelligence
-4. No strong local knowledge → Trigger external search via DuckDuckGo
-5. Results show Claude, GPT-4o, Grok, Gemini as top contenders
-6. Synthesize best answer with sources
+1. Detects question word ("What")
+2. Identifies intent: seeking recommendation
+3. Analyzes key concepts ("best", "AI")
+4. Checks trained knowledge
+5. Builds response using vocabulary and logic
 
-**Final response:** "Based on current web data, many consider Claude 3.5 Sonnet or GPT-4o the strongest general-purpose models right now..."
+**Response example:** "Right now, many people consider models like Claude 3.5 Sonnet and GPT-4o to be among the strongest general-purpose AIs..."
 
 ---
 
 ## Live Demo
 
-Open the beautiful GitHub Pages demo:  
-**[https://<your-username>.github.io/openagent](https://<your-username>.github.io/openagent)**
-
-Or run locally:
-```bash
-python -m http.server 8080
-```
-
----
-
-## Architecture Highlights
-
-- **Pure client-side core** (GitHub Pages friendly)
-- **Visible reasoning engine** — shows how it thinks
-- **Trystero P2P layer** — conversations and training data shared peer-to-peer (no central server)
-- **Local training mode** — add examples and improve responses over time
-- **Extensible** — easy to connect real backend (Python/FastAPI, etc.)
+Open the GitHub Pages demo:  
+**https://<your-username>.github.io/openagent**
 
 ---
 
 ## Getting Started
 
-### 1. Try the Demo
-Open `index.html` in your browser.
-
-### 2. Train OpenAgent
-Use the built-in **Training Panel** to teach it new knowledge.
-
-### 3. Enable P2P Memory (Trystero)
-The AI automatically syncs knowledge across peers using WebRTC when multiple users are connected.
+1. Open `index.html` in a browser
+2. Start chatting — watch the reasoning panel
+3. Use the **Training** section to teach it new things
+4. Enable **P2P Memory** to sync knowledge across devices
 
 ---
 
-## Roadmap (Community)
+## Roadmap
 
-- Real DuckDuckGo / Brave Search integration
-- Local LLM inference (WebLLM / Transformers.js)
-- Full Trystero mesh for distributed fine-tuning
-- Voice input + multimodal
+- Real web search integration
+- Local LLM support (WebLLM)
+- Voice mode
+- Expanded knowledge base
 
 ---
 
-**OpenAgent** — Thinking deeply. Learning together. Running everywhere.
+**OpenAgent** — Thinking clearly. Learning together. Running everywhere.
 
 Apache 2.0 | Made with ❤️ on Arena.ai
-
-*Evolved from the spirit of Needle 2, now a true general AI.*
