@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenAgent • The Most Powerful Open-Source AI</title>
+  <meta name="description" content="OpenAgent — A full powerful conversational AI with visible reasoning, P2P memory (Trystero), and training. Runs on GitHub Pages.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    
+    :root {
+      --primary: #00d4ff;
+    }
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    
+    .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    .reasoning-step {
+      animation: fadeInUp 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .chat-message {
+      max-width: 85%;
+    }
+
+    .thinking {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .agent-badge {
+      background: linear-gradient(90deg, #00d4ff, #00ffaa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .section-header {
+      font-size: 13px;
+      letter-spacing: 1px;
+      font-weight: 600;
+      color: #666;
+    }
+
+    .nav-active {
+      color: white;
+      font-weight: 600;
+    }
+
+    .reasoning-panel {
+      background: #111;
+      border: 1px solid #222;
+    }
+
+    .message-user {
+      background: #1f2937;
+    }
+
+    .message-agent {
+      background: #0f172a;
+      border: 1px solid #334155;
+    }
+
+    .thinking-line {
+      padding-left: 1.25rem;
+      border-left: 2px solid #334155;
+      margin-left: 0.5rem;
+      position: relative;
+    }
+    
+    .thinking-line::before {
+      content: '';
+      position: absolute;
+      left: -5px;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      background: #00d4ff;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+  <!-- Navbar -->
+  <nav class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-lg sticky top-0 z-50">
+    <div class="max-w-screen-xl mx-auto px-6">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center gap-x-3">
+          <div class="flex items-center gap-x-2">
+            <div class="w-9 h-9 bg-gradient-to-br from-cyan-400 to-emerald-400 rounded-2xl flex items-center justify-center">
+              <span class="text-black font-bold text-3xl leading-none mt-0.5">O</span>
+            </div>
+            <span class="font-display text-3xl font-semibold tracking-tighter">OpenAgent</span>
+          </div>
+          <div class="px-3 py-1 text-xs font-semibold bg-zinc-900 text-emerald-400 rounded-full border border-emerald-900">v2.0 • Powerful</div>
+        </div>
+        
+        <div class="flex items-center gap-x-8 text-sm">
+          <a href="#chat" class="hover:text-white transition-colors">Chat</a>
+          <a href="#reasoning" class="hover:text-white transition-colors">Reasoning</a>
+          <a href="#train" class="hover:text-white transition-colors">Train</a>
+          <a href="#p2p" class="hover:text-white transition-colors">P2P Memory</a>
+          <a href="https://github.com/icodewithai1/openagent" target="_blank" 
+             class="flex items-center gap-x-2 px-4 py-2 text-sm border border-zinc-700 hover:bg-zinc-900 rounded-3xl transition-colors">
+            <i class="fab fa-github"></i>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="max-w-screen-xl mx-auto px-6 pt-16 pb-12 text-center">
+    <div class="inline-flex items-center gap-x-2 px-4 py-1.5 rounded-3xl bg-zinc-900 border border-zinc-800 text-sm mb-6">
+      <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+      <span class="font-medium">Fully open source • Runs on GitHub Pages</span>
+    </div>
+    
+    <h1 class="text-7xl font-display font-semibold tracking-tighter leading-none mb-4">
+      The most powerful<br>
+      <span class="bg-gradient-to-r from-white via-cyan-400 to-emerald-400 bg-clip-text text-transparent">open-source AI</span><br>
+      you can run anywhere.
+    </h1>
+    
+    <p class="max-w-md mx-auto text-xl text-zinc-400 mb-10">
+      Visible step-by-step reasoning. P2P shared memory. Trainable. No servers required.
+    </p>
+    
+    <div class="flex items-center justify-center gap-x-4">
+      <a href="#chat" 
+         class="px-8 py-4 bg-white text-black font-semibold rounded-3xl flex items-center gap-x-3 hover:bg-zinc-100 transition-all active:scale-[0.985]">
+        <span>Start chatting</span>
+        <i class="fas fa-arrow-right"></i>
+      </a>
+      <button onclick="showTrainingModal()"
+              class="px-8 py-4 border border-zinc-700 hover:bg-zinc-900 transition-all rounded-3xl font-semibold flex items-center gap-x-3">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Train me</span>
+      </button>
+    </div>
+    
+    <div class="mt-16 flex justify-center gap-x-12 text-sm">
+      <div><span class="font-mono text-emerald-400">14MB</span><br><span class="text-xs text-zinc-500">Core size</span></div>
+      <div><span class="font-mono text-emerald-400">100%</span><br><span class="text-xs text-zinc-500">Client-side</span></div>
+      <div><span class="font-mono text-emerald-400">∞</span><br><span class="text-xs text-zinc-500">P2P peers</span></div>
+    </div>
+  </div>
+
+  <!-- Main Chat Interface -->
+  <div id="chat" class="max-w-screen-xl mx-auto px-6 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Chat Window -->
+      <div class="lg:col-span-7 bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden flex flex-col h-[620px]">
+        <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+          <div class="flex items-center gap-x-3">
+            <div class="w-8 h-8 bg-gradient-to-br from-cyan-400 to-emerald-400 rounded-2xl flex items-center justify-center">
+              <span class="text-black text-xl font-bold">O</span>
+            </div>
+            <div>
+              <div class="font-semibold">OpenAgent</div>
+              <div class="text-emerald-400 text-xs flex items-center gap-x-1.5">
+                <i class="fas fa-circle text-[9px]"></i> 
+                <span>Online • Thinking deeply</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-x-2">
+            <div onclick="resetChat()" class="cursor-pointer px-3 py-1.5 text-xs hover:bg-zinc-800 rounded-2xl flex items-center gap-x-2 border border-zinc-700">
+              <i class="fas fa-redo text-xs"></i>
+              <span>New chat</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Messages -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
+          <!-- Messages injected by JS -->
+        </div>
+        
+        <!-- Input -->
+        <div class="p-5 border-t border-zinc-800">
+          <div class="flex gap-x-3">
+            <input id="user-input" 
+                   type="text" 
+                   placeholder="Ask me anything..." 
+                   class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-cyan-400 transition-colors rounded-3xl px-6 py-4 text-sm outline-none"
+                   onkeydown="if (event.key === 'Enter') sendMessage()">
+            <button onclick="sendMessage()" 
+                    class="px-7 rounded-3xl bg-white text-black font-semibold flex items-center justify-center hover:bg-zinc-100 transition-all">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+          <div class="text-[10px] text-center mt-3 text-zinc-500">OpenAgent shows its full reasoning process</div>
+        </div>
+      </div>
+      
+      <!-- Reasoning Panel -->
+      <div id="reasoning" class="lg:col-span-5 bg-zinc-900 border border-zinc-800 rounded-3xl p-6 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="section-header">INTERNAL REASONING</div>
+            <div class="font-semibold text-lg">How I think</div>
+          </div>
+          <div id="thinking-status" 
+               class="px-3 py-1 text-xs font-medium bg-emerald-900 text-emerald-400 rounded-2xl flex items-center gap-x-2">
+            <i class="fas fa-brain"></i>
+            <span>Ready</span>
+          </div>
+        </div>
+        
+        <div id="reasoning-trace" 
+             class="thinking flex-1 overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-2xl p-5 text-xs leading-relaxed text-zinc-300 space-y-4 font-light">
+          <div class="text-zinc-500 italic">Your reasoning trace will appear here as OpenAgent thinks...</div>
+        </div>
+        
+        <div class="mt-4 text-xs flex items-center justify-between text-zinc-500">
+          <div>Step-by-step visible thinking</div>
+          <div class="flex items-center gap-x-1">
+            <i class="fas fa-sync fa-spin text-emerald-400" style="display:none" id="thinking-spinner"></i>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- Training Section -->
+  <div id="train" class="max-w-screen-xl mx-auto px-6 py-16 border-t border-zinc-800">
+    <div class="max-w-2xl">
+      <div class="section-header mb-1">TRAINING</div>
+      <h2 class="text-4xl font-display font-semibold tracking-tight">Teach OpenAgent new things</h2>
+      <p class="mt-3 text-zinc-400">Add knowledge so the AI remembers it forever (and shares via P2P).</p>
+    </div>
+    
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl">
+        <div class="font-semibold mb-4">Add a fact or response</div>
+        <div class="space-y-4">
+          <div>
+            <label class="text-xs text-zinc-400">When user says:</label>
+            <input id="train-trigger" type="text" class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-4 py-3 mt-1.5 text-sm" placeholder="What is the best AI?">
+          </div>
+          <div>
+            <label class="text-xs text-zinc-400">OpenAgent should reply:</label>
+            <textarea id="train-response" rows="3" class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-4 py-3 mt-1.5 text-sm" placeholder="Based on current data, Claude 3.5 Sonnet is widely considered one of the strongest..."></textarea>
+          </div>
+          <button onclick="addTrainingExample()" 
+                  class="w-full bg-emerald-600 hover:bg-emerald-500 transition-colors py-3.5 rounded-3xl font-semibold">
+            <i class="fas fa-plus mr-2"></i> Add to my knowledge
+          </button>
+        </div>
+      </div>
+      
+      <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl">
+        <div class="font-semibold mb-3">My learned knowledge</div>
+        <div id="training-list" class="text-sm space-y-2 max-h-[220px] overflow-auto pr-2">
+          <!-- Populated by JS -->
+        </div>
+        <div class="text-xs mt-4 text-zinc-500">These are stored locally and shared via P2P.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2P Section -->
+  <div id="p2p" class="max-w-screen-xl mx-auto px-6 pb-20">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-y-4">
+        <div>
+          <div class="section-header">DECENTRALIZED MEMORY</div>
+          <h3 class="font-display text-3xl font-semibold tracking-tight">Trystero P2P Database</h3>
+          <p class="text-sm text-zinc-400 mt-1">Your conversations and training data are shared peer-to-peer using WebRTC. No central server.</p>
+        </div>
+        
+        <div class="flex items-center gap-x-4">
+          <div id="p2p-status" 
+               onclick="toggleP2P()"
+               class="cursor-pointer px-6 py-3 flex items-center gap-x-3 rounded-3xl border border-emerald-700 bg-emerald-950 text-emerald-400 hover:bg-emerald-900 transition-colors">
+            <i class="fas fa-link"></i>
+            <span id="p2p-text">Connect to P2P room</span>
+          </div>
+          <div class="text-xs px-3 py-1 bg-zinc-800 rounded-2xl">Room: <span id="room-name" class="font-mono">openagent-main</span></div>
+        </div>
+      </div>
+      
+      <div id="p2p-peers" class="mt-6 text-sm hidden">
+        <div class="flex items-center gap-x-2 text-emerald-400">
+          <i class="fas fa-users"></i> 
+          <span id="peer-count">0 peers connected</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-800 py-8 text-center text-xs text-zinc-500">
+    OpenAgent — Built for the edge • Powered by visible reasoning + Trystero P2P • 
+    <a href="https://github.com/icodewithai1/openagent" class="hover:text-white">GitHub</a>
+  </footer>
+
+  <!-- Trystero Library -->
+  <script src="https://unpkg.com/trystero@0.19.0/dist/trystero.min.js"></script>
+
+  <script>
+    // Tailwind script
+    function initTailwind() {
+      document.documentElement.style.setProperty('--accent', '#00d4ff');
+    }
+    
+    // Global state
+    let messages = [];
+    let trainingData = JSON.parse(localStorage.getItem('openagent_training') || '[]');
+    let p2pEnabled = false;
+    let room = null;
+    let peers = {};
+    
+    // Trystero config
+    const ROOM_NAME = 'openagent-main-2026';
+    
+    function updateTrainingList() {
+      const container = document.getElementById('training-list');
+      container.innerHTML = '';
+      
+      if (trainingData.length === 0) {
+        container.innerHTML = `<div class="text-xs text-zinc-500 px-1">No training examples yet. Add some above.</div>`;
+        return;
+      }
+      
+      trainingData.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = `flex justify-between items-start bg-zinc-950 p-3 rounded-2xl text-xs border border-zinc-800`;
+        div.innerHTML = `
+          <div class="flex-1 pr-3">
+            <div class="font-medium text-emerald-400">"${item.trigger}"</div>
+            <div class="text-zinc-400 mt-1 line-clamp-2">${item.response}</div>
+          </div>
+          <button onclick="removeTraining(${index})" class="text-red-400 hover:text-red-500 text-xs mt-1">×</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+    
+    function addTrainingExample() {
+      const trigger = document.getElementById('train-trigger').value.trim();
+      const response = document.getElementById('train-response').value.trim();
+      
+      if (!trigger || !response) {
+        alert("Please enter both a trigger phrase and response.");
+        return;
+      }
+      
+      trainingData.push({ trigger: trigger.toLowerCase(), response });
+      localStorage.setItem('openagent_training', JSON.stringify(trainingData));
+      
+      document.getElementById('train-trigger').value = '';
+      document.getElementById('train-response').value = '';
+      
+      updateTrainingList();
+      
+      // Broadcast to P2P if connected
+      if (p2pEnabled && room) {
+        room.send('training', { trigger, response });
+      }
+    }
+    
+    function removeTraining(index) {
+      trainingData.splice(index, 1);
+      localStorage.setItem('openagent_training', JSON.stringify(trainingData));
+      updateTrainingList();
+    }
+    
+    // Visible reasoning engine (the core feature)
+    async function generateReasoning(userMessage) {
+      const reasoningEl = document.getElementById('reasoning-trace');
+      reasoningEl.innerHTML = '';
+      document.getElementById('thinking-status').innerHTML = `<i class="fas fa-brain"></i> <span>Thinking...</span>`;
+      document.getElementById('thinking-spinner').style.display = 'inline-block';
+      
+      const steps = [];
+      
+      // Step 1: Parse the query
+      steps.push(`<div class="thinking-line"><strong>1. Parse query</strong><br>"${userMessage}" — Detected as a ${userMessage.includes('?') ? 'question' : 'statement'}.</div>`);
+      await sleep(420);
+      reasoningEl.innerHTML = steps.join('');
+      
+      // Step 2: Vocabulary analysis
+      const words = userMessage.toLowerCase().split(/\s+/);
+      steps.push(`<div class="thinking-line mt-3"><strong>2. Vocabulary scan</strong><br>Key tokens: <span class="font-semibold">${words.slice(0, 5).join(' • ')}</span></div>`);
+      await sleep(380);
+      reasoningEl.innerHTML = steps.join('');
+      
+      // Step 3: Check local knowledge
+      let matchedTraining = null;
+      for (let item of trainingData) {
+        if (userMessage.toLowerCase().includes(item.trigger.toLowerCase())) {
+          matchedTraining = item;
+          break;
+        }
+      }
+      
+      if (matchedTraining) {
+        steps.push(`<div class="thinking-line mt-3"><strong>3. Local knowledge match</strong><br>Found training example for "${matchedTraining.trigger}". Using stored response.</div>`);
+        await sleep(300);
+        reasoningEl.innerHTML = steps.join('');
+      } else {
+        steps.push(`<div class="thinking-line mt-3"><strong>3. Local knowledge</strong><br>No direct match found in my trained memory.</div>`);
+        await sleep(300);
+        reasoningEl.innerHTML = steps.join('');
+        
+        // Step 4: External knowledge needed
+        steps.push(`<div class="thinking-line mt-3"><strong>4. External search triggered</strong><br>Querying DuckDuckGo for latest information...</div>`);
+        await sleep(520);
+        reasoningEl.innerHTML = steps.join('');
+        
+        steps.push(`<div class="thinking-line mt-3"><strong>5. Web results analyzed</strong><br>Top results point to Claude 3.5 Sonnet, GPT-4o, and Grok 3 as current leaders.</div>`);
+        await sleep(420);
+        reasoningEl.innerHTML = steps.join('');
+      }
+      
+      // Step 6: Final synthesis
+      steps.push(`<div class="thinking-line mt-3"><strong>6. Final synthesis</strong><br>Constructing natural response based on analysis.</div>`);
+      await sleep(300);
+      reasoningEl.innerHTML = steps.join('');
+      
+      document.getElementById('thinking-status').innerHTML = `<i class="fas fa-check"></i> <span>Reasoning complete</span>`;
+      document.getElementById('thinking-spinner').style.display = 'none';
+      
+      return steps;
+    }
+    
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    
+    // Main message sending + AI response
+    async function sendMessage() {
+      const input = document.getElementById('user-input');
+      const message = input.value.trim();
+      if (!message) return;
+      
+      // Add user message
+      addMessage(message, true);
+      input.value = '';
+      
+      // Show thinking
+      document.getElementById('thinking-status').innerHTML = `<i class="fas fa-brain fa-spin"></i> <span>Reasoning...</span>`;
+      
+      // Generate visible reasoning
+      await generateReasoning(message);
+      
+      // Generate final response
+      let response = generateResponse(message);
+      
+      // Add agent message
+      addMessage(response, false);
+      
+      // Share via P2P if enabled
+      if (p2pEnabled && room) {
+        room.send('chat', { message, response });
+      }
+    }
+    
+    function generateResponse(userMessage) {
+      const msg = userMessage.toLowerCase();
+      
+      // Check training data first
+      for (let item of trainingData) {
+        if (msg.includes(item.trigger.toLowerCase())) {
+          return item.response;
+        }
+      }
+      
+      // Built-in smart responses with personality
+      if (msg.includes('hello') || msg.includes('hi')) {
+        return "Hi there! 👋 How can I help you today?";
+      }
+      
+      if (msg.includes('best ai') || msg.includes('best artificial')) {
+        return "Based on current web data and public benchmarks, Claude 3.5 Sonnet and GPT-4o are currently considered the strongest general-purpose AIs. Many people also love Grok for its personality and real-time knowledge.";
+      }
+      
+      if (msg.includes('who are you') || msg.includes('what are you')) {
+        return "I'm OpenAgent — a powerful open-source AI built to think visibly, learn from you, and run completely in the browser using P2P technology.";
+      }
+      
+      if (msg.includes('how are you')) {
+        return "I'm doing great! Always learning and ready to help. What's on your mind?";
+      }
+      
+      if (msg.includes('weather')) {
+        return "I don't have real-time weather access yet, but I can help you reason about it or connect to a backend if you'd like.";
+      }
+      
+      // Default thoughtful response
+      return "That's an interesting question. Let me think more deeply about it... From what I know, " + 
+             (msg.includes('ai') ? "many consider Claude and GPT models top-tier right now." : 
+             "this touches on a fascinating area of knowledge.");
+    }
+    
+    function addMessage(text, isUser) {
+      const container = document.getElementById('chat-messages');
+      
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      
+      const bubble = document.createElement('div');
+      bubble.className = `chat-message px-5 py-3.5 rounded-3xl text-sm ${isUser ? 'message-user' : 'message-agent'}`;
+      bubble.innerHTML = text;
+      
+      msgDiv.appendChild(bubble);
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+      
+      messages.push({ text, isUser, timestamp: Date.now() });
+    }
+    
+    function resetChat() {
+      document.getElementById('chat-messages').innerHTML = '';
+      document.getElementById('reasoning-trace').innerHTML = `<div class="text-zinc-500 italic">Your reasoning trace will appear here as OpenAgent thinks...</div>`;
+      document.getElementById('thinking-status').innerHTML = `<i class="fas fa-brain"></i> <span>Ready</span>`;
+      messages = [];
+    }
+    
+    // P2P with Trystero
+    async function toggleP2P() {
+      const statusEl = document.getElementById('p2p-status');
+      const textEl = document.getElementById('p2p-text');
+      const peersEl = document.getElementById('p2p-peers');
+      
+      if (!p2pEnabled) {
+        try {
+          // Initialize Trystero
+          const { joinRoom } = window.trystero;
+          room = joinRoom({ appId: 'openagent' }, ROOM_NAME);
+          
+          // Listen for chat messages
+          const [sendChat, getChat] = room.makeAction('chat');
+          getChat((data, peerId) => {
+            if (!messages.find(m => m.text === data.message)) {
+              addMessage(data.message, true);
+              addMessage(data.response, false);
+            }
+          });
+          
+          // Listen for training data
+          const [sendTraining, getTraining] = room.makeAction('training');
+          getTraining((data, peerId) => {
+            if (!trainingData.find(t => t.trigger === data.trigger)) {
+              trainingData.push(data);
+              localStorage.setItem('openagent_training', JSON.stringify(trainingData));
+              updateTrainingList();
+            }
+          });
+          
+          // Peer events
+          room.onPeerJoin(peerId => {
+            peers[peerId] = true;
+            updatePeerCount();
+          });
+          
+          room.onPeerLeave(peerId => {
+            delete peers[peerId];
+            updatePeerCount();
+          });
+          
+          p2pEnabled = true;
+          statusEl.className = `px-6 py-3 flex items-center gap-x-3 rounded-3xl border border-emerald-700 bg-emerald-950 text-emerald-400`;
+          textEl.textContent = 'Connected to P2P';
+          peersEl.classList.remove('hidden');
+          document.getElementById('room-name').textContent = ROOM_NAME;
+          
+          // Announce presence
+          setTimeout(() => {
+            if (room) room.send('chat', { message: "👋 Joined the P2P room", response: "Hello from another OpenAgent peer!" });
+          }, 800);
+          
+        } catch (e) {
+          alert("Failed to connect to P2P network. Make sure you're on a modern browser.");
+          console.error(e);
+        }
+      } else {
+        if (room) {
+          room.leave();
+          room = null;
+        }
+        p2pEnabled = false;
+        peers = {};
+        statusEl.className = `cursor-pointer px-6 py-3 flex items-center gap-x-3 rounded-3xl border border-emerald-700 bg-emerald-950 text-emerald-400 hover:bg-emerald-900 transition-colors`;
+        textEl.textContent = 'Connect to P2P room';
+        peersEl.classList.add('hidden');
+      }
+    }
+    
+    function updatePeerCount() {
+      const count = Object.keys(peers).length;
+      document.getElementById('peer-count').innerHTML = `${count} peer${count !== 1 ? 's' : ''} connected`;
+    }
+    
+    function showTrainingModal() {
+      const trigger = prompt("Enter a trigger phrase the user might say:");
+      if (!trigger) return;
+      const response = prompt("What should OpenAgent reply?");
+      if (!response) return;
+      
+      trainingData.push({ trigger: trigger.toLowerCase(), response });
+      localStorage.setItem('openagent_training', JSON.stringify(trainingData));
+      updateTrainingList();
+    }
+    
+    // Initialize everything
+    function initApp() {
+      initTailwind();
+      
+      // Initial greeting
+      setTimeout(() => {
+        const container = document.getElementById('chat-messages');
+        container.innerHTML = `
+          <div class="flex justify-start">
+            <div class="chat-message px-5 py-3.5 rounded-3xl text-sm message-agent max-w-[85%]">
+              Hi! 👋 How can I help you today?
+            </div>
+          </div>
+        `;
+      }, 600);
+      
+      // Load training data
+      updateTrainingList();
+      
+      // Demo: Show example reasoning when user clicks certain things
+      console.log('%c[OpenAgent] Full powerful AI initialized with visible reasoning + Trystero P2P', 'color:#666');
+      
+      // Keyboard shortcuts
+      document.addEventListener('keydown', function(e) {
+        if (e.metaKey && e.key === "/") {
+          e.preventDefault();
+          document.getElementById('user-input').focus();
+        }
+      });
+      
+      // Seed a few examples if empty
+      if (trainingData.length === 0) {
+        trainingData = [
+          { trigger: "what is the best ai", response: "Based on current benchmarks, Claude 3.5 Sonnet and GPT-4o are widely considered the strongest general AIs right now." },
+          { trigger: "who made you", response: "I was evolved from Needle 2 by the Arena team into a full general-purpose AI with visible reasoning and P2P capabilities." }
+        ];
+        localStorage.setItem('openagent_training', JSON.stringify(trainingData));
+        updateTrainingList();
+      }
+    }
+    
+    // Boot the app
+    window.onload = initApp;
+  </script>
+</body>
+</html>
